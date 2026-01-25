@@ -48,6 +48,43 @@ def login():
 
     return render_template("login.html", error=error)
 
+@app.route("/signup", methods=["GET", "POST"])
+def signup():
+    error = None
+    if request.method == "POST":
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
+
+        conn = sqlite3.connect("users.db")
+        c = conn.cursor()
+
+        # Create table if it doesn't exist
+        c.execute("""CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        username TEXT UNIQUE,
+                        email TEXT,
+                        password TEXT
+                     )""")
+
+        # Check if username already exists
+        c.execute("SELECT * FROM users WHERE username=?", (username,))
+        if c.fetchone():
+            error = "Username already exists!"
+        else:
+            # Insert new user
+            c.execute(
+                "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
+                (username, email, password)
+            )
+            conn.commit()
+            conn.close()
+            return redirect(url_for("login"))
+
+        conn.close()
+
+    return render_template("signup.html", error=error)
+
 
 @app.route("/main")
 def main():
