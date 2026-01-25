@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rice Forecasting</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:#020c12;
+    color:#fff;
+}
+
+/* HEADER */
+header{
+    width:100%;
+    height:80px;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 40px;
+    box-shadow:0 0 20px rgba(0,255,255,0.4);
+}
+
+header h1{
+    color:#00ffff;
+    text-shadow:0 0 10px #00ffff;
+}
+
+.logout-btn{
+    padding:8px 18px;
+    border:2px solid #00ffff;
+    color:#00ffff;
+    text-decoration:none;
+    border-radius:6px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.logout-btn:hover{
+    background:#00ffff;
+    color:#000;
+}
+
+/* WELCOME */
+.welcome{
+    width:100%;
+    text-align:center;
+    margin:30px 0;
+}
+
+.welcome h2{
+    color:#00ffff;
+    font-size:26px;
+    text-shadow:0 0 12px #00ffff;
+}
+
+/* DASHBOARD */
+.dashboard{
+    width:100%;
+    padding:40px;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:30px;
+}
+
+.prediction-box {
+    background: rgba(0,255,255,0.1);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.prediction-box h4 {
+    color: #00ffff;
+    margin-bottom: 8px;
+}
+
+.prediction-box p {
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #ccc;
+}
+
+.prediction-box input[type="file"] {
+    border: 2px dashed #00ffff;
+    padding: 10px;
+    border-radius: 6px;
+    background: #000;
+    color: #00ffff;
+    margin-bottom: 10px;
+    width: 100%;
+}
+
+.prediction-box button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #00ffff;
+    color: #000;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.prediction-box button:hover {
+    background: #00b8b8;
+}
+
+/* CARD */
+.card{
+    background:rgba(0,255,255,0.06);
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 0 25px rgba(0,255,255,0.35);
+    min-height:220px;
+}
+
+.card h3{
+    margin-bottom:20px;
+    color:#00ffff;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #00ffff;
+    padding: 8px;
+    text-align: center;
+    color: #ccc;
+}
+
+th {
+    color: #00ffff;
+}
+
+/* Charts */
+canvas {
+    width: 100% !important;
+    height: 200px !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Rice Forecasting</h1>
+    <a href="login.html" class="logout-btn">Logout</a>
+</header>
+
+<div class="welcome">
+    <h2>Welcome here!!! {{ username }}</h2>
+</div>
+
+<div class="dashboard">
+
+    <!-- BOX 1: Upload -->
+    <div class="card">
+        <h3>AI Crop Yield Prediction</h3>
+
+        <div class="prediction-box">
+            <p>Upload satellite imagery to predict rice yield.</p>
+            <input type="file" id="satelliteFile" multiple>
+            <button id="predictBtn">Predict Crop Yield</button>
+        </div>
+    </div>
+
+    <!-- BOX 2: Metrics Table -->
+    <div class="card value" id="resultBox" style="display:none;">
+        <h3>Crop Metrics</h3>
+        <table id="resultsTable">
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>NDVI</th>
+                    <th>EVI</th>
+                    <th>Predicted Yield</th>
+                    <th>Crop Health</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- BOX 3: Bar Chart -->
+    <div class="card" id="barBox" style="display:none;">
+        <h3>NDVI vs EVI</h3>
+        <canvas id="barChart"></canvas>
+    </div>
+
+    <!-- BOX 4: Line Chart -->
+    <div class="card" id="lineBox" style="display:none;">
+        <h3>Yield Trend</h3>
+        <canvas id="lineChart"></canvas>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const predictBtn = document.getElementById("predictBtn");
+const fileInput = document.getElementById("satelliteFile");
+
+let barChart, lineChart;
+
+predictBtn.addEventListener("click", async () => {
+    if(fileInput.files.length === 0){
+        alert("Please upload at least one satellite file");
+        return;
+    }
+
+    const formData = new FormData();
+    for(let i=0; i<fileInput.files.length; i++){
+        formData.append("image", fileInput.files[i]);
+    }
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if(result.error){
+            alert(result.error);
+            return;
+        }
+
+        // Show boxes
+        document.getElementById("resultBox").style.display = "block";
+        document.getElementById("barBox").style.display = "block";
+        document.getElementById("lineBox").style.display = "block";
+
+        // Clear previous table
+        const resultsTableBody = document.querySelector("#resultsTable tbody");
+        resultsTableBody.innerHTML = "";
+
+        // Arrays for charts
+        const filenames = [];
+        const ndviArr = [];
+        const eviArr = [];
+        const yieldArr = [];
+
+        // Fill table and chart arrays
+        result.forEach(item => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${item.filename}</td>
+                <td>${item.ndvi || '--'}</td>
+                <td>${item.evi || '--'}</td>
+                <td>${item.predicted_yield || '--'}</td>
+                <td>${item.crop_health || item.error || '--'}</td>
+            `;
+            resultsTableBody.appendChild(tr);
+
+            if(!item.error){
+                filenames.push(item.filename);
+                ndviArr.push(item.ndvi);
+                eviArr.push(item.evi);
+                yieldArr.push(item.predicted_yield);
+            }
+        });
+
+        // BAR CHART: NDVI vs EVI
+        if(barChart) barChart.destroy();
+        const ctxBar = document.getElementById("barChart").getContext("2d");
+        barChart = new Chart(ctxBar, {
+            type: "bar",
+            data: {
+                labels: filenames,
+                datasets:[
+                    {label:"NDVI", data: ndviArr, backgroundColor:"rgba(0,255,255,0.7)"},
+                    {label:"EVI", data: eviArr, backgroundColor:"rgba(0,128,255,0.7)"}
+                ]
+            },
+            options:{responsive:true, plugins:{legend:{position:'top'}}}
+        });
+
+        // LINE CHART: Predicted Yield
+        if(lineChart) lineChart.destroy();
+        const ctxLine = document.getElementById("lineChart").getContext("2d");
+        lineChart = new Chart(ctxLine, {
+            type:"line",
+            data:{
+                labels: filenames,
+                datasets:[{
+                    label:"Predicted Yield (tons/ha)",
+                    data: yieldArr,
+                    borderColor:"rgba(0,255,255,0.9)",
+                    backgroundColor:"rgba(0,255,255,0.3)",
+                    fill:true,
+                    tension:0.2
+                }]
+            },
+            options:{responsive:true, plugins:{legend:{display:true}}}
+        });
+
+    } catch(err){
+        alert("Prediction failed. Check console for errors.");
+        console.error(err);
+    }
+});
+</script>
+
+</body>
+</html>

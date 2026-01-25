@@ -1,0 +1,6 @@
+__pycache__/
+uploads/
+users.db
+.env
+*.pkl
+*.h5

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#020c12;
+}
+
+/* MAIN CONTAINER */
+.container{
+    position:relative;
+    width:900px;
+    height:450px;
+    background:#041b22;
+    border-radius:10px;
+    box-shadow:0 0 30px #00eaff;
+    overflow:hidden;
+}
+
+/* DIAGONAL NEON BLUE (TOP CENTER → BOTTOM RIGHT) */
+.container::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(65deg,
+        #041b22 55%,
+        #00eaff 30%,
+        #008ea3
+    );
+    z-index:0;
+
+   
+}
+
+/* LEFT LOGIN AREA */
+.left{
+    position:relative;
+    z-index:1;
+    width:50%;
+    height:100%;
+    padding:60px;
+    color:#fff;
+}
+
+.left h2{
+    font-size:28px;
+    margin-bottom:35px;
+}
+
+.input-box{
+    margin-bottom:22px;
+}
+
+.input-box input{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid #00eaff;
+    padding:10px 0;
+    color:#fff;
+    outline:none;
+}
+
+.login-btn{
+    margin-top:25px;
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(90deg,#00eaff,#00b3ff);
+    color:#000;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 0 15px rgba(0,234,255,0.8);
+}
+
+.signup{
+    margin-top:18px;
+    font-size:13px;
+}
+
+.signup a{
+    color:#00eaff;
+    text-decoration:none;
+}
+
+.error-message{
+    margin-top:15px;
+    color:#ff4d4d;
+    font-size:14px;
+    text-align:left;
+}
+
+
+
+/* RIGHT TEXT AREA */
+.right{
+    position:absolute;
+    top:0;
+    right:0;
+    width:50%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    padding-left:250px;
+    text-align:right;
+    color:#fff;
+    z-index:1;
+}
+
+.right h1{
+    font-size:34px;
+    line-height:1.2;
+}
+
+.right p{
+    margin-top:12px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left">
+    <h2>Login</h2>
+
+    <form action="/login" method="POST">
+
+        <div class="input-box">
+            <input type="text" name="username" placeholder="Username" required>
+        </div>
+
+        <div class="input-box">
+            <input type="password" name="password" placeholder="Password" required>
+        </div>
+
+        <button type="submit" class="login-btn">Login</button>
+
+    </form>
+      {% if error %}
+    <div class="error-message">
+        {{ error }}
+    </div>
+{% endif %}
+
+
+    <div class="signup">
+        Don’t have an account? <a href="/signup">Sign Up</a>
+    </div>
+</div>
+
+    <div class="right">
+        <div>
+            <h1>WELCOME<br>BACK!</h1>
+            <p>Hope, you and your<br>family have a Great Day</p>
+        </div>
+    </div>
+
+</div>
+
+
+
+</body>
+</html>
